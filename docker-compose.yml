@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./fe
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./fe:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev
+
+  backend:
+    build: ./be
+    container_name: backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./be:/app
+      - /app/venv
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/jprep
+      - SECRET_KEY=your_secret_key
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13
+    container_name: db
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=jprep
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
