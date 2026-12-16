@@ -1,0 +1,58 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: jprep_postgres
+    environment:
+      POSTGRES_USER: jprep
+      POSTGRES_PASSWORD: jprep_secret
+      POSTGRES_DB: jprep_crm
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./be/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jprep -d jprep_crm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./be
+      dockerfile: Dockerfile
+    container_name: jprep_backend
+    environment:
+      DATABASE_URL: postgresql://jprep:jprep_secret@postgres:5432/jprep_crm
+      JWT_SECRET: super_secret_jwt_key_change_in_production
+      PORT: 3001
+      NODE_ENV: development
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./be:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: ./fe
+      dockerfile: Dockerfile
+    container_name: jprep_frontend
+    environment:
+      VITE_API_URL: http://localhost:3001
+      API_PROXY_TARGET: http://backend:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./fe:/app
+      - /app/node_modules
+
+volumes:
+  pgdata:
