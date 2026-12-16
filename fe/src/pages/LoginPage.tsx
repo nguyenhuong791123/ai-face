@@ -3,16 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import client from '../api/client';
 
-const demoAccounts = [
-  { email: 'admin@jprep.jp', label: '管理者', color: '#dc2626' },
-  { email: 'manager@jprep.jp', label: '校舎長', color: '#2563eb' },
-  { email: 'staff@jprep.jp', label: 'スタッフ', color: '#6b7280' },
-  { email: 'executive@jprep.jp', label: '経営層', color: '#7c3aed' },
-];
-
 export default function LoginPage() {
-  const [email, setEmail] = useState('manager@jprep.jp');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { setAuth } = useAuthStore();
@@ -76,32 +69,6 @@ export default function LoginPage() {
               {loading ? <><span className="spinner" style={{ width: 16, height: 16 }}></span> ログイン中...</> : 'ログイン'}
             </button>
           </form>
-
-          {/* Demo accounts */}
-          <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #e5e7eb' }}>
-            <p style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10, textAlign: 'center' }}>デモアカウント（パスワード: password）</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-              {demoAccounts.map(acc => (
-                <button
-                  key={acc.email}
-                  onClick={() => { setEmail(acc.email); setPassword('password'); }}
-                  style={{
-                    padding: '6px 10px',
-                    borderRadius: 6,
-                    border: `1px solid ${email === acc.email ? acc.color : '#e5e7eb'}`,
-                    background: email === acc.email ? acc.color + '15' : 'white',
-                    color: email === acc.email ? acc.color : '#6b7280',
-                    fontSize: 11,
-                    cursor: 'pointer',
-                    fontWeight: email === acc.email ? 600 : 400,
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  {acc.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,29 @@
-import { Controller, Get, Post, Body, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Request, UsePipes, ValidationPipe } from '@nestjs/common';
+import { IsString, IsNotEmpty, IsOptional, IsDateString, IsNumber } from 'class-validator';
 import { StudentsService } from './students.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+
+export class CreateTrialDto {
+  @IsNumber()
+  @IsNotEmpty()
+  studentId: number;
+
+  @IsNumber()
+  @IsNotEmpty()
+  dealId: number;
+
+  @IsDateString()
+  @IsNotEmpty()
+  trialDate: string;
+
+  @IsString()
+  @IsNotEmpty()
+  school: string;
+
+  @IsString()
+  @IsOptional()
+  instructor?: string;
+}
 
 @Controller('students')
 @UseGuards(JwtAuthGuard)
@@ -13,12 +36,13 @@ export class StudentsController {
   }
 
   @Get('trials')
-  findTrials() {
-    return this.studentsService.findTrials();
+  findTrials(@Request() req) {
+    return this.studentsService.findTrials(req.user.role, req.user.school);
   }
 
   @Post('trials')
-  createTrial(@Body() body: any) {
-    return this.studentsService.createTrial(body);
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  createTrial(@Body() body: CreateTrialDto, @Request() req) {
+    return this.studentsService.createTrial(body, req.user.role, req.user.school);
   }
 }

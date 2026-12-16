@@ -160,4 +160,33 @@ export default function HouseholdPage() {
                     </div>
                     <div className="form-group">
                       <label className="form-label">ブランド</label>
-                      <select className="FILE: fe/src/pages/HouseholdPage.tsx (continued — replace full file)
+                      <select className="form-control" value={leadForm.brand} onChange={e => setLeadForm({ ...leadForm, brand: e.target.value })}>
+                        <option value="J PREP">J PREP</option>
+                        <option value="Sunnyside">Sunnyside</option>
+                        <option value="Kids A+">Kids A+</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">校舎</label>
+                      <input className="form-control" value={leadForm.school} onChange={e => setLeadForm({ ...leadForm, school: e.target.value })} placeholder="例：渋谷校" />
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">お問い合わせ内容</label>
+                    <textarea className="form-control" rows={3} value={leadForm.message} onChange={e => setLeadForm({ ...leadForm, message: e.target.value })} />
+                  </div>
+                </div>
+                <div className="modal-footer">
+                  <button type="button" className="btn btn-secondary" onClick={() => setShowLeadModal(false)}>キャンセル</button>
+                  <button type="submit" className="btn btn-primary" disabled={submitting}>
+                    {submitting ? '登録中...' : '登録する'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

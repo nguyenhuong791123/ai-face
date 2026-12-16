@@ -146,10 +146,10 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 -- Seed Users
 INSERT INTO users (email, password_hash, name, role, school) VALUES
-('admin@jprep.jp', '$2a$10$rOzGzSjZ4VKJ.9h6K7uH4OqI2FJqAcK8WTBIQmz6HGWqNJDkzI7Wi', '管理者', 'admin', '渋谷校'),
-('manager@jprep.jp', '$2a$10$rOzGzSjZ4VKJ.9h6K7uH4OqI2FJqAcK8WTBIQmz6HGWqNJDkzI7Wi', '校舎長 田中', 'branch_manager', '渋谷校'),
-('staff@jprep.jp', '$2a$10$rOzGzSjZ4VKJ.9h6K7uH4OqI2FJqAcK8WTBIQmz6HGWqNJDkzI7Wi', 'スタッフ 佐藤', 'staff', '渋谷校'),
-('executive@jprep.jp', '$2a$10$rOzGzSjZ4VKJ.9h6K7uH4OqI2FJqAcK8WTBIQmz6HGWqNJDkzI7Wi', '経営層 鈴木', 'executive', NULL)
+('admin@jprep.jp', '$2a$10$uy2vO0359OkbYHl8rGBGNOsFWAxHVpR0C6g8pm7EbdOvLvgkejwjK', '管理者', 'admin', '渋谷校'),
+('manager@jprep.jp', '$2a$10$uy2vO0359OkbYHl8rGBGNOsFWAxHVpR0C6g8pm7EbdOvLvgkejwjK', '校舎長 田中', 'branch_manager', '渋谷校'),
+('staff@jprep.jp', '$2a$10$uy2vO0359OkbYHl8rGBGNOsFWAxHVpR0C6g8pm7EbdOvLvgkejwjK', 'スタッフ 佐藤', 'staff', '渋谷校'),
+('executive@jprep.jp', '$2a$10$uy2vO0359OkbYHl8rGBGNOsFWAxHVpR0C6g8pm7EbdOvLvgkejwjK', '経営層 鈴木', 'executive', NULL)
 ON CONFLICT (email) DO NOTHING;
 
 -- Seed Households

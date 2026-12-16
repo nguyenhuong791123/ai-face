@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ForbiddenException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 @Injectable()
@@ -24,8 +24,8 @@ export class StudentsService {
     return this.dataSource.query(query, params);
   }
 
-  async findTrials() {
-    return this.dataSource.query(`
+  async findTrials(userRole: string, userSchool: string) {
+    let query = `
       SELECT t.*, s.name as student_name, s.grade,
         h.brand, d.channel, d.assigned_staff,
         p.name as parent_name, p.phone as parent_phone
@@ -34,11 +34,26 @@ export class StudentsService {
       LEFT JOIN households h ON h.id = s.household_id
       LEFT JOIN parents p ON p.household_id = s.household_id AND p.role = 'primary'
       LEFT JOIN deals d ON d.id = t.deal_id
-      ORDER BY t.trial_date DESC
-    `);
+    `;
+
+    const params: any[] = [];
+    if (userRole !== 'admin' && userRole !== 'executive' && userSchool) {
+      query += ` WHERE t.school = $1`;
+      params.push(userSchool);
+    }
+    query += ` ORDER BY t.trial_date DESC`;
+
+    return this.dataSource.query(query, params);
   }
 
-  async createTrial(data: any) {
+  async createTrial(data: any, userRole: string, userSchool: string) {
+    // 校舎管理者は自校舎のデータのみ作成可能
+    if (userRole !== 'admin' && userRole !== 'executive' && userSchool) {
+      if (data.school !== userSchool) {
+        throw new ForbiddenException('他校舎のデータは操作できません');
+      }
+    }
+
     const result = await this.dataSource.query(
       `INSERT INTO trials (student_id, deal_id, trial_date, school, instructor, status) 
        VALUES ($1, $2, $3, $4, $5, 'scheduled') RETURNING *`,
